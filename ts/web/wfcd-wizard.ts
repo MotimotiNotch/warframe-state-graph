@@ -26,6 +26,7 @@ interface WizardStrings {
   enterName: string;
   fetching: string;
   notFound: string;
+  fetchFailed: string;
   pickOneSource: string;
   vaultedSuffix: string;
   resurgenceSuffix: (date: string) => string;
@@ -62,6 +63,7 @@ const STRINGS: Record<"ja" | "en", WizardStrings> = {
     enterName: "名前を入力して",
     fetching: "取得中…",
     notFound: "見つかりませんでした（WFCD側の名前と完全一致している必要があります）",
+    fetchFailed: "取得に失敗しました。もう一度試してください",
     pickOneSource: "入手先は1つ選択（OR関係なのでどれか1つでよい。レリックとは限らず通常ミッションのドロップも含む）",
     vaultedSuffix: "・Vault済み",
     resurgenceSuffix: (date) => `・Resurgence在庫あり(〜${date})`,
@@ -98,6 +100,7 @@ const STRINGS: Record<"ja" | "en", WizardStrings> = {
     enterName: "Enter a name",
     fetching: "Fetching…",
     notFound: "Not found (the name has to match WFCD's exactly)",
+    fetchFailed: "Couldn't fetch. Please try again",
     pickOneSource: "Pick one source (they're OR-related, so any single one will do — not necessarily a relic, regular mission drops are included too)",
     vaultedSuffix: " · Vaulted",
     resurgenceSuffix: (date) => ` · Resurgence available (until ${date})`,
@@ -325,12 +328,24 @@ async function runWfcdFetch(): Promise<void> {
     return;
   }
   preview.innerHTML = `<div class="empty">${t().fetching}</div>`;
-  const res = await fetch(`/api/wfcd/generate?nodeType=${encodeURIComponent(nodeType)}&name=${encodeURIComponent(name)}`);
-  if (!res.ok) {
-    preview.innerHTML = `<div class="empty">${t().notFound}</div>`;
+  // A rejected fetch (the app quit or restarted mid-request) used to leave
+  // "Fetching…" on screen with no way to tell what happened (#49). No
+  // timeout on purpose: a cold WFCD fetch can legitimately take tens of
+  // seconds on some hosts (see idleTimeout in server/main.ts).
+  let suggestion: WfcdSuggestion;
+  try {
+    const res = await fetch(`/api/wfcd/generate?nodeType=${encodeURIComponent(nodeType)}&name=${encodeURIComponent(name)}`);
+    if (!res.ok) {
+      preview.innerHTML = `<div class="empty">${res.status === 404 ? t().notFound : t().fetchFailed}</div>`;
+      return;
+    }
+    suggestion = (await res.json()) as WfcdSuggestion;
+  } catch (err) {
+    console.warn("wfcd generate failed:", err);
+    preview.innerHTML = `<div class="empty">${t().fetchFailed}</div>`;
     return;
   }
-  wfcdSuggestion = (await res.json()) as WfcdSuggestion;
+  wfcdSuggestion = suggestion;
   renderWfcdPreview();
   // Generating is what fetches the syndicate table, so a broken one (#38)
   // only becomes known here.
