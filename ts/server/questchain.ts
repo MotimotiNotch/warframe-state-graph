@@ -57,6 +57,11 @@ export const MainStoryChain: Entry[] = [
   // The Hex's Wiki entry explicitly lists Duviri Paradox as an additional (AND) prerequisite.
   { name: "The Hex", prerequisites: ["The Lotus Eaters", "The Duviri Paradox"] },
   { name: "The Old Peace", prerequisites: ["The Lotus Eaters"] },
+
+  // --- Arc 5: Tau In Sight ---
+  // The Wiki (read 2026-12-24) also requires the Prologue to Tau, which has no
+  // entry here, so only the Rising Tide side cascades.
+  { name: "Tau", prerequisites: ["Rising Tide"] },
 ];
 
 function entryByName(name: string): Entry | undefined {

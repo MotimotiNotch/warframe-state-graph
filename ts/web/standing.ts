@@ -35,6 +35,7 @@ interface UIStrings {
   otherSynHeading: string;
   toggleOpenClose: string;
   synWarning: string;
+  synLocked: string; // {n} placeholder
   cancel: string;
   save: string;
   loading: string;
@@ -60,10 +61,10 @@ const STRINGS: Record<Locale, UIStrings> = {
     refreshTitle: "新フレーム/新武器等がゲームアップデートで追加されたのに候補に出てこない時に押してください",
     helpToggleTitle: "このページについて",
     helpPopover:
-      "<div style='margin-bottom:8px;'>全18シンジケート（Conclave/Cephalon Simarisを除く）の現在ランクを記録する場所です。</div>" +
+      "<div style='margin-bottom:8px;'>全20シンジケート（Conclave/Cephalon Simarisを除く）の現在ランクを記録する場所です。</div>" +
       "<ul style='margin:0 0 10px;padding-left:18px;'>" +
       "<li>6大シンジケート（Steel Meridian/Arbiters of Hexis/Cephalon Suda ⇔ Red Veil/The Perrin Sequence/New Loka）は2陣営が敵対関係にあり、片方を上げるともう片方が下がりうる（0を割ると降格し最大Rank -2まで下降）。そのためChain Viewの<code>requires</code>連鎖トグルとは別に、現在ランクの値そのものを直接保持・更新します</li>" +
-      "<li>他の12シンジケートは敵対関係を持たず、ランクは0以上のみ</li>" +
+      "<li>他の14シンジケートは敵対関係を持たず、ランクは0以上のみ</li>" +
       "<li>貢献アイテムの中身は一部シンジケートで実データからの解釈が確定できず「不明」表示のままのものがあります</li>" +
       "<li>武器購入に必要な特定ランクの管理はChain View側のノード生成（WFCD自動生成のシンジケート候補）を使ってください</li>" +
       "</ul>" +
@@ -72,6 +73,7 @@ const STRINGS: Record<Locale, UIStrings> = {
     otherSynHeading: "その他のシンジケート",
     toggleOpenClose: "開閉",
     synWarning: "クエストやイベント進行で解放されるシンジケートです。ネタバレを含むため閲覧に注意してください。",
+    synLocked: "クエストをクリアすると表示されるシンジケートが、あと{n}件あります。Statsページの「クエスト進行状況」でクリア済みにすると、ここに出ます。",
     cancel: "キャンセル",
     save: "保存",
     loading: "読み込み中…",
@@ -96,10 +98,10 @@ const STRINGS: Record<Locale, UIStrings> = {
     refreshTitle: "Press this if a new frame/weapon etc. added by a game update isn't showing up as a candidate",
     helpToggleTitle: "About this page",
     helpPopover:
-      "<div style='margin-bottom:8px;'>Records your current rank across all 18 syndicates (excluding Conclave/Cephalon Simaris).</div>" +
+      "<div style='margin-bottom:8px;'>Records your current rank across all 20 syndicates (excluding Conclave/Cephalon Simaris).</div>" +
       "<ul style='margin:0 0 10px;padding-left:18px;'>" +
       "<li>The 6 major syndicates (Steel Meridian/Arbiters of Hexis/Cephalon Suda ⇔ Red Veil/The Perrin Sequence/New Loka) have 2 hostile pairs — raising one can lower its opposite (dropping below 0 demotes it, down to Rank -2). So unlike Chain View's <code>requires</code>-chain toggle, this page holds and updates the current rank value directly.</li>" +
-      "<li>The other 12 syndicates have no hostile relationship and only ever range from Rank 0 upward.</li>" +
+      "<li>The other 14 syndicates have no hostile relationship and only ever range from Rank 0 upward.</li>" +
       "<li>The contribution-item breakdown couldn't be confirmed from the underlying data for a few syndicates, so those stay marked \"Unknown\".</li>" +
       "<li>To track the specific rank needed to buy a weapon, use Chain View's own node generation (the WFCD auto-generated syndicate candidates) instead.</li>" +
       "</ul>" +
@@ -108,6 +110,7 @@ const STRINGS: Record<Locale, UIStrings> = {
     otherSynHeading: "Other Syndicates",
     toggleOpenClose: "Toggle",
     synWarning: "These syndicates unlock through quest/event progress. May contain spoilers — view with care.",
+    synLocked: "Syndicates still hidden until you clear a quest: {n}. Mark the quest as cleared under “Quest Progress” on the Stats page to show them here.",
     cancel: "Cancel",
     save: "Save",
     loading: "Loading…",
@@ -131,10 +134,16 @@ function t(): UIStrings {
   return STRINGS[effective()];
 }
 
-const state: { syndicates: SyndicateInfo[]; ranks: Record<string, number>; highest: Record<string, number> } = {
+const state: {
+  syndicates: SyndicateInfo[];
+  ranks: Record<string, number>;
+  highest: Record<string, number>;
+  questsCleared: Record<string, boolean>;
+} = {
   syndicates: [],
   ranks: {},
   highest: {},
+  questsCleared: {},
 };
 
 // 公式サイト（warframe.com/ja「シンジケートガイド」）記載の日本語表記に合わせた対応表
@@ -158,6 +167,9 @@ const SYNDICATE_JA: Record<string, string> = {
   "Operational Supply": "作戦補給班",
   "The Holdfasts": "ホールドファスト",
   "The Quills": "クイル",
+  // In-game Japanese names (WFCD i18n/ja.json, v1.1276.74).
+  "Fornax Alliance": "フォルナックス・アライアンス",
+  "Cleaving Glaive": "クリービング・グレイブ",
 };
 // English mode just falls back to the (already-English) dict key — no
 // separate translation needed for this or SACRIFICE_ITEM_JA below
@@ -202,6 +214,7 @@ el("other-syn-chevron").innerHTML = icon("chevron-down");
 function toggleOtherSyndicates(): void {
   el("other-syndicate-list").classList.toggle("hidden");
   el("other-syn-chevron").classList.toggle("expanded");
+  renderLockedNote();
 }
 el("other-syn-toggle").addEventListener("click", toggleOtherSyndicates);
 el("other-syn-chevron").addEventListener("click", toggleOtherSyndicates);
@@ -221,7 +234,7 @@ function escapeHtml(s: unknown): string {
 }
 
 // 6大シンジケート（敵対relationshipあり）だけがマイナスランクまで下がりうる。それ以外の
-// 12シンジケート（server/standing.tsのfaction:"none"）は常に0〜最高ランクの範囲に収まる
+// 14シンジケート（server/standing.tsのfaction:"none"）は常に0〜最高ランクの範囲に収まる
 // （server/standing.tsのminRank/maxRankと同じロジックをフロント側でも複製）。
 function minRank(s: SyndicateInfo): number {
   return s.faction === "left" || s.faction === "right" ? -2 : 0;
@@ -283,7 +296,7 @@ function sacrificeTable(s: SyndicateInfo, highest: number, current: number): str
   return `<table>${rows}</table>${note}${recovery}`;
 }
 
-// showAchievement: 敵対relationship持ち（6大シンジケート）だけtrue。降格が無い12シンジケートは
+// showAchievement: 敵対relationship持ち（6大シンジケート）だけtrue。降格が無い14シンジケートは
 // 「現在ランク＝最高到達ランク」が常に一致するため、最高到達実績バッジも捧げ物一覧も冗長——
 // プルダウン1つだけに削る。
 function renderSyndicateList(containerId: string, list: SyndicateInfo[], showAchievement: boolean): void {
@@ -428,14 +441,41 @@ function render(): void {
   renderSyndicateList("major-syndicate-list", state.syndicates.filter(isMajor), true);
   renderSyndicateList(
     "other-syndicate-list",
-    state.syndicates.filter((s) => !isMajor(s)),
+    state.syndicates.filter((s) => !isMajor(s) && isRevealed(s)),
     false,
   );
+  renderLockedNote();
+}
+
+// Same rule as server/standing.ts's isRevealed: a syndicate behind an
+// uncleared quest is never named, only counted.
+function isRevealed(s: SyndicateInfo): boolean {
+  return !s.gatingQuest || !!state.questsCleared[s.gatingQuest];
+}
+
+function renderLockedNote(): void {
+  const locked = state.syndicates.filter((s) => !isRevealed(s)).length;
+  const note = el("other-syndicate-locked");
+  note.textContent = t().synLocked.replace("{n}", String(locked));
+  note.classList.toggle("hidden", !locked || el("other-syndicate-list").classList.contains("hidden"));
+}
+
+// A failed read keeps gated syndicates hidden (the safe side).
+async function loadQuestsCleared(): Promise<Record<string, boolean>> {
+  try {
+    const stats = (await (await fetch("/api/stats")).json()) as { questsCleared?: Record<string, boolean> };
+    return stats.questsCleared || {};
+  } catch {
+    return {};
+  }
 }
 
 async function loadStanding(): Promise<void> {
-  const res = await fetch("/api/standing");
-  const body = (await res.json()) as StandingResponse;
+  const [body, questsCleared] = await Promise.all([
+    fetch("/api/standing").then((res) => res.json() as Promise<StandingResponse>),
+    loadQuestsCleared(),
+  ]);
+  state.questsCleared = questsCleared;
   state.syndicates = body.syndicates || [];
   state.ranks = body.data?.ranks || {};
   state.highest = body.data?.highestRankReached || {};

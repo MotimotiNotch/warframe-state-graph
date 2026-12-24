@@ -78,7 +78,7 @@ bun run dev
 フレーム・武器などのアイテムデータ（WFCD warframe-items）は、アプリの版ごとに決まった版を使う（表示にマウスを乗せると版が出る）。配布元の形式が予告なく変わっても取り込み結果が黙って変わらないようにするためで、代わりに**ゲームのアップデートで増えた新アイテムは、アプリを更新するまで取り込めない**。ドロップ表・Varziaの品揃え・シンジケート報酬は従来どおり最新を取得する。
 - **Loadouts** (`/loadouts.html`): フレーム/武器/コンパニオンのMODコンフィグ(A/B/C、コンパニオンは単一構成)・ビルドセットの管理
 - **Collections** (`/collections.html`): Riven / Kuva・Tenet・Coda武器の入手ログ、フレーム入手状況、デュビリ進捗
-- **Standing** (`/standing.html`): 18シンジケート（6大シンジケート＋オープンワールド等12）の現在ランク・最高到達実績管理
+- **Standing** (`/standing.html`): 20シンジケート（6大シンジケート＋オープンワールド等14）の現在ランク・最高到達実績管理
 - **Stats** (`/stats.html`): 星図/Steel Path進捗、Intrinsics、4データソース横断の読み取り専用集計（進行度に応じて解放される追加セクションもあり、詳細は下記「⚠️ ネタバレについての注意」参照）
 - **Note** (`/note.html`): 1ページ丸ごとの永続Markdownメモ（定期的に見返す用）
 
@@ -140,7 +140,7 @@ SmartScreenの警告解除に必要な「ダウンロード実績（レピュテ
 - `server/store.ts`: `data/graph.json` の永続化、ノードの付け替え/独立させる機能（循環参照ガード付き）
 - `server/loadout.ts`: MODコンフィグ・ビルドセットの永続化
 - `server/collection.ts`: Riven / Kuva・Tenet・Coda武器の入手ログ永続化
-- `server/standing.ts`: 18シンジケートの現在ランク・最高到達実績永続化
+- `server/standing.ts`: 20シンジケートの現在ランク・最高到達実績永続化
 - `server/questchain.ts`: クエストの前提関係（Wiki由来の静的テーブル）
 - `server/stats.ts`: 星図/Steel Path進捗・Intrinsicsおよび進行度に応じて解放される追加セクションの永続化、4データソース横断集計
 - `server/starchart.ts`: 星図（惑星単位）の総ノード数集計

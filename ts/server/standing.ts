@@ -1,6 +1,6 @@
 // Port of pkg/standing. Current rank (not a one-way toggle — the 6 major
 // syndicates have hostile-pair factions and can be demoted to Rank -2) for
-// all 18 syndicates (everything except Conclave/Cephalon Simaris). See the
+// all 20 syndicates (everything except Conclave/Cephalon Simaris). See the
 // original Go package doc comment (pkg/standing/model.go) for the full
 // research trail (faction hostility mechanics, per-syndicate sourcing) —
 // mechanically copied here, not re-derived, per the migration plan's
@@ -28,6 +28,9 @@ export const SyndicateInfoSchema = z.object({
   // Shown on the Standing page in the user's language, so both are required:
   // a note written in only one language fails the type check (#26).
   note: z.object({ ja: z.string(), en: z.string() }).optional(),
+  // Quest (WFCD name, a stats.ts GatingQuests entry) that must be marked
+  // cleared before this syndicate's name may appear anywhere in the UI.
+  gatingQuest: z.string().optional(),
 });
 export type SyndicateInfo = z.infer<typeof SyndicateInfoSchema>;
 
@@ -235,6 +238,44 @@ export const EXTENDED_SYNDICATES: SyndicateInfo[] = [
     ],
     note: { ja: "ランク4は素材に加えて、KIMでメンバー6人全員と一定の親密度に達し、該当クエストのフィナーレをクリアしている必要がある", en: "Besides the materials, Rank 4 also requires reaching a certain friendship level with all six members over KIM, and having cleared the finale of the related quest." },
   },
+  // Issue #47. Ranks and offerings read 2026-12-24 from the official wiki
+  // (wiki.warframe.com/w/Fornax_Alliance, /w/Cleaving_Glaive); items and
+  // counts match wikiwiki.jp's tables. Credits are left out, as everywhere
+  // else in this file. No negative side for either.
+  {
+    name: "Fornax Alliance",
+    faction: "none",
+    gatingQuest: "Tau",
+    ranks: ["Curiosity", "Feature", "Headliner", "Celebrity", "Blockbuster"],
+    sacrifices: [
+      sac("Fornax Alliance Joker Card×1", "Sentient Vitalizer×300", "Chips×10000"),
+      sac("Fornax Alliance Jack Card×2", "Lastbloom Signet×40", "Chips×20000"),
+      sac("Fornax Alliance Queen Card×3", "Hydraulystic Fluid×60", "Chips×30000"),
+      sac("Fornax Alliance King Card×4", "Universal Amniotika×80", "Chips×40000"),
+      sac("Fornax Alliance Ace Card×5", "Chimeric Distillate×100", "Hive-Drowned Core×1000", "Chips×50000"),
+    ],
+  },
+  {
+    name: "Cleaving Glaive",
+    faction: "none",
+    gatingQuest: "Tau",
+    ranks: ["Ancient Foe", "Distrusted", "Tolerated", "Sump-Killer", "Glaive-Friend"],
+    sacrifices: [
+      sac("Coleoptera Lashalus×1", "Coprophage Feaster×1"),
+      sac("Blattodea Skitter×1", "Distilled Lashali×20"),
+      sac("Coprophage Feaster×2", "Blattodea Skitter×1", "Mantodea Imperatrix×1"),
+      sac("Mantodea Imperatrix×2", "Apexis Gouger×2", "Vespidae Lashalus×1", "Distilled Lashali×50"),
+      sac(
+        "Coleoptera Lashalus×1",
+        "Coprophage Feaster×1",
+        "Blattodea Skitter×1",
+        "Mantodea Imperatrix×1",
+        "Apexis Gouger×1",
+        "Vespidae Lashalus×1",
+        "Distilled Lashali×75",
+      ),
+    ],
+  },
 ];
 
 export const ALL_SYNDICATES: SyndicateInfo[] = [...MAJOR_SYNDICATES, ...EXTENDED_SYNDICATES];
@@ -243,9 +284,15 @@ export function findSyndicate(name: string): SyndicateInfo | undefined {
   return ALL_SYNDICATES.find((s) => s.name === name);
 }
 
-/** Backs /api/reference/syndicates (node-modal name autocomplete, 2026-08-28) — static, no fetch/cache needed. */
-export function syndicateNames(): string[] {
-  return ALL_SYNDICATES.map((s) => s.name);
+/** True once the syndicate may be named to the user (see gatingQuest). */
+export function isRevealed(s: SyndicateInfo, questsCleared: Record<string, boolean>): boolean {
+  return !s.gatingQuest || !!questsCleared[s.gatingQuest];
+}
+
+/** Backs /api/reference/syndicates (node-modal name autocomplete, 2026-08-28) — no fetch/cache needed.
+ * Syndicates behind an uncleared quest are left out so the suggestions don't spoil them. */
+export function syndicateNames(questsCleared: Record<string, boolean>): string[] {
+  return ALL_SYNDICATES.filter((s) => isRevealed(s, questsCleared)).map((s) => s.name);
 }
 
 /** Items needed to recover from a negative rank back to Neutral (0) — always

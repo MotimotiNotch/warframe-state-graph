@@ -80,12 +80,12 @@ export function IsValidRailjackValue(v: string, allowed: readonly string[]): boo
 }
 
 /** Gates the Focus/Railjack/Drifter sections' collapse state on the Stats
- * page. Independent of Chain View node registration (`requires` graph) —
+ * page, and (Tau) the quest-locked syndicates on the Standing page. Independent of Chain View node registration (`requires` graph) —
  * this is "did I actually clear this quest" as an account fact, which can be
  * true without any corresponding Chain View node existing (2026-08-22, added
  * as Stats' own input after "not registered in Chain View shouldn't mean
  * uncleared" feedback, replacing the old Chain-View-derived isQuestSatisfied() check). */
-export const GatingQuests = ["The Second Dream", "Rising Tide", "The Duviri Paradox", "The Old Peace"] as const;
+export const GatingQuests = ["The Second Dream", "Rising Tide", "The Duviri Paradox", "The Old Peace", "Tau"] as const;
 
 export const CURRENT_SCHEMA_VERSION = 1;
 

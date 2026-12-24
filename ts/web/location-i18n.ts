@@ -26,6 +26,9 @@ const PLANET_JA: Record<string, string> = {
   Lua: "ルア",
   "Kuva Fortress": "クバ要塞",
   Duviri: "デュヴィリ",
+  // In-game Japanese names (WFCD i18n/ja.json, v1.1276.74).
+  Perita: "ペリタ",
+  Fornax: "フォルナックス",
 };
 
 // Mission type name (the "(...)" bracket token at the end of a WFCD

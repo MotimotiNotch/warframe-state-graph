@@ -1,6 +1,6 @@
 // Port of web/quest-onboarding.js. One-time first-launch modal offering to
 // pre-register already-cleared gating quests (pkg/stats.GatingQuests — only
-// the 4 quests that gate Focus School/Railjack/Drifter/Tektolyst spoiler sections,
+// the 5 quests that gate Focus School/Railjack/Drifter/Tektolyst sections and Standing's locked syndicates,
 // not the full quest list). Waits for spoiler-warning.ts's ack event so the
 // two first-run modals never stack.
 
@@ -39,7 +39,7 @@ function markSeen(): void {
 // match requirement); the Japanese label is derived via questJa() from
 // quest-i18n.ts rather than duplicated here (2026-08-30, was previously its
 // own hardcoded `ja` field — quest-i18n.ts is the single source now).
-const GATING_QUESTS: { name: string }[] = [{ name: "The Second Dream" }, { name: "Rising Tide" }, { name: "The Duviri Paradox" }, { name: "The Old Peace" }];
+const GATING_QUESTS: { name: string }[] = [{ name: "The Second Dream" }, { name: "Rising Tide" }, { name: "The Duviri Paradox" }, { name: "The Old Peace" }, { name: "Tau" }];
 function gatingQuestLabel(name: string, locale: Locale): string {
   return locale === "ja" ? questJa(name) : name;
 }
@@ -54,14 +54,14 @@ interface ModalStrings {
 const MODAL_STRINGS: Record<Locale, ModalStrings> = {
   ja: {
     title: "クエスト進行状況を先に登録しますか？",
-    body: "Statsページの一部セクションは、対応するクエストをクリア済みでないとネタバレ回避のため折りたたまれています。<b>既にクリア済みのもの</b>にチェックを入れると、該当セクションがすぐに開きます。",
+    body: "一部のセクションや項目は、対応するクエストをクリア済みでないとネタバレ回避のため隠れています。<b>既にクリア済みのもの</b>にチェックを入れると、該当部分がすぐに表示されます。",
     hint: "後からでもStatsページの「クエスト進行状況」パネルでいつでも変更できます。このモーダルは今回限りです。",
     skipButton: "スキップ",
     saveButton: "保存して閉じる",
   },
   en: {
     title: "Register your quest progress now?",
-    body: "Some sections of the Stats page stay collapsed to avoid spoilers until their gating quest is marked cleared. Check anything you've <b>already cleared</b> to open that section right away.",
+    body: "Some sections and entries stay hidden to avoid spoilers until their gating quest is marked cleared. Check anything you've <b>already cleared</b> to show that part right away.",
     hint: 'You can change this anytime later in the Stats page\'s "Quest Progress" panel. This modal only shows once.',
     skipButton: "Skip",
     saveButton: "Save and close",
