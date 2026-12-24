@@ -28,6 +28,7 @@ const QUEST_JA: Record<string, string> = {
   "The Lotus Eaters": "ロートパゴス",
   "The Hex": "ヘックス",
   "The Old Peace": "古の同盟",
+  Tau: "Tau",
   "Angels Of The Zariman": "Zarimanの天使",
   "Jade Shadows": "翡翠の影",
   "Jade Shadows: Constellations": "翡翠の影：星座",

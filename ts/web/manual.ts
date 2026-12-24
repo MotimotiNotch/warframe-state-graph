@@ -103,18 +103,18 @@ const MANUAL_TOPICS: ManualTopic[] = [
     id: "page-standing",
     title: { ja: "Standing", en: "Standing" },
     body: {
-      ja: `<p>全18シンジケート（Conclave/Cephalon Simarisを除く）の現在ランクを記録する場所です。</p>
+      ja: `<p>全20シンジケート（Conclave/Cephalon Simarisを除く）の現在ランクを記録する場所です。</p>
       <ul>
         <li>6大シンジケート（Steel Meridian/Arbiters of Hexis/Cephalon Suda ⇔ Red Veil/The Perrin Sequence/New Loka）は2陣営が敵対関係にあり、片方を上げるともう片方が下がりうる（0を割ると降格し最大Rank -2まで下降）。そのためChain Viewの<code>requires</code>連鎖トグルとは別に、現在ランクの値そのものを直接保持・更新します</li>
-        <li>他の12シンジケートは敵対関係を持たず、ランクは0以上のみ</li>
+        <li>他の14シンジケートは敵対関係を持たず、ランクは0以上のみ</li>
         <li>貢献アイテムの中身は一部シンジケートで実データからの解釈が確定できず「不明」表示のままのものがあります</li>
         <li>武器購入に必要な特定ランクの管理はChain View側のノード生成（WFCD自動生成のシンジケート候補）を使ってください</li>
       </ul>
       <p class="caution">⚠️ シンジケート武器名など、未プレイのコンテンツ名が表示されることがあります。</p>`,
-      en: `<p>Where you record your current rank with all 18 syndicates (Conclave and Cephalon Simaris aside).</p>
+      en: `<p>Where you record your current rank with all 20 syndicates (Conclave and Cephalon Simaris aside).</p>
       <ul>
         <li>The six main syndicates (Steel Meridian/Arbiters of Hexis/Cephalon Suda ⇔ Red Veil/The Perrin Sequence/New Loka) are two opposed camps, so raising one can lower the other (dropping below 0 demotes you, down to Rank -2). That is why this page stores and updates the rank value itself, rather than using Chain View's <code>requires</code> cascade</li>
-        <li>The other 12 syndicates have no opposition and only go from 0 upwards</li>
+        <li>The other 14 syndicates have no opposition and only go from 0 upwards</li>
         <li>For a few syndicates the offering contents can't be pinned down from the source data, and stay shown as “unknown”</li>
         <li>To track the specific rank a weapon purchase needs, generate nodes on the Chain View side instead (the WFCD wizard's syndicate suggestions)</li>
       </ul>

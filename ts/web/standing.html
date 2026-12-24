@@ -241,6 +241,8 @@
     font-size: 0.78rem; color: var(--muted); margin: -4px 0 10px;
     padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px;
   }
+  .syn-warning.hidden { display: none; }
+  #other-syndicate-locked { margin: 8px 0 0; }
 
   .empty { color: var(--muted); font-size: 0.85rem; }
 </style>
@@ -260,10 +262,10 @@
       <button class="icon-btn" id="help-toggle" data-i18n-title="helpToggleTitle" title="このページについて"></button>
       <div class="popover hidden" id="help-popover">
         <div class="empty" data-i18n-html="helpPopover">
-          <div style="margin-bottom:8px;">全18シンジケート（Conclave/Cephalon Simarisを除く）の現在ランクを記録する場所です。</div>
+          <div style="margin-bottom:8px;">全20シンジケート（Conclave/Cephalon Simarisを除く）の現在ランクを記録する場所です。</div>
           <ul style="margin:0 0 10px;padding-left:18px;">
             <li>6大シンジケート（Steel Meridian/Arbiters of Hexis/Cephalon Suda ⇔ Red Veil/The Perrin Sequence/New Loka）は2陣営が敵対関係にあり、片方を上げるともう片方が下がりうる（0を割ると降格し最大Rank -2まで下降）。そのためChain Viewの<code>requires</code>連鎖トグルとは別に、現在ランクの値そのものを直接保持・更新します</li>
-            <li>他の12シンジケートは敵対関係を持たず、ランクは0以上のみ</li>
+            <li>他の14シンジケートは敵対関係を持たず、ランクは0以上のみ</li>
             <li>貢献アイテムの中身は一部シンジケートで実データからの解釈が確定できず「不明」表示のままのものがあります</li>
             <li>武器購入に必要な特定ランクの管理はChain View側のノード生成（WFCD自動生成のシンジケート候補）を使ってください</li>
           </ul>
@@ -285,6 +287,7 @@
     </div>
     <div class="syn-warning" data-i18n="synWarning">クエストやイベント進行で解放されるシンジケートです。ネタバレを含むため閲覧に注意してください。</div>
     <div id="other-syndicate-list" class="syn-grid hidden"></div>
+    <div id="other-syndicate-locked" class="syn-warning hidden"></div>
   </div>
 
   <!-- 最高到達実績の訂正（window.prompt()廃止、ADR05実装、2026-08-28）。タイトル/ヒントは

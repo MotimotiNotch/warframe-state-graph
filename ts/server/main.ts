@@ -1033,8 +1033,8 @@ const server = Bun.serve({
 
     // Stats' own quest-cleared state (independent of Chain View node
     // registration, 2026-08-22). Covers every main/side quest
-    // (/api/reference/quests) — only GatingQuests' 3 entries also drive the
-    // Focus/Railjack/Drifter section collapse.
+    // (/api/reference/quests) — only GatingQuests' entries also drive the
+    // spoiler gates (Stats sections, Standing's quest-locked syndicates).
     "/api/stats/quest/:quest": {
       POST: async (req) => {
         const quest = req.params.quest;
@@ -1427,10 +1427,10 @@ const server = Bun.serve({
 
     // Node-modal name autocomplete for Syndicate/Resource/Relic types
     // (2026-08-28, requested as "武器/フレーム/MOD以外の候補は？"). Syndicate is
-    // static in-process data (no fetch/cache needed); Resource/Relic go
+    // in-process data filtered by cleared quests (no fetch/cache needed); Resource/Relic go
     // through the same cachedNames path as the other WFCD-sourced types.
     "/api/reference/syndicates": {
-      GET: () => json(syndicateNames()),
+      GET: async () => json(syndicateNames((await statsStore.load()).questsCleared)),
     },
     "/api/reference/resources": {
       GET: async () => {

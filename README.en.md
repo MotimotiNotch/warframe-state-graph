@@ -94,7 +94,7 @@ Every page shows when the external data was fetched (`WFCD Sep 1, 2026`) to the 
 Item data (frames, weapons, ...; WFCD warframe-items) is pinned to a fixed version per app release (hover the reading to see it). That keeps an unannounced format change upstream from silently changing what gets imported; the trade-off is that **items added by a game update can't be imported until the app is updated**. Drop tables, Varzia's stock and syndicate rewards are still fetched at their latest.
 - **Loadouts** (`/loadouts.html`): mod configs (A/B/C, single config for companions) and build-set management for frames/weapons/companions
 - **Collections** (`/collections.html`): Riven / Kuva·Tenet·Coda weapon acquisition log, frame ownership status, Duviri progress
-- **Standing** (`/standing.html`): current rank / highest-reached tracking across 18 syndicates (the 6 major syndicates + 12 open-world etc.)
+- **Standing** (`/standing.html`): current rank / highest-reached tracking across 20 syndicates (the 6 major syndicates + 14 open-world etc.)
 - **Stats** (`/stats.html`): star chart / Steel Path progress, Intrinsics, read-only aggregation across 4 data sources (also has additional sections that unlock with progress — see "⚠️ A note on spoilers" above)
 - **Note** (`/note.html`): a single persistent Markdown memo covering the whole page (for periodic review)
 
@@ -174,7 +174,7 @@ is the backend, `ts/web/` is the frontend.
 - `server/store.ts`: persistence for `data/graph.json`, node re-parenting/detaching (with a cycle guard)
 - `server/loadout.ts`: persistence for mod configs and build sets
 - `server/collection.ts`: persistence for the Riven / Kuva·Tenet·Coda weapon acquisition log
-- `server/standing.ts`: persistence for current rank / highest-reached across the 18 syndicates
+- `server/standing.ts`: persistence for current rank / highest-reached across the 20 syndicates
 - `server/questchain.ts`: quest prerequisite relationships (a static, wiki-sourced table)
 - `server/stats.ts`: persistence for star chart / Steel Path progress, Intrinsics, and progress-gated additional sections, plus aggregation across 4 data sources
 - `server/starchart.ts`: total node-count aggregation for the star chart (per planet)

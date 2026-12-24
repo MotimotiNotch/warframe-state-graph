@@ -12,7 +12,9 @@ import {
   rankLabel,
   recoverySacrifice,
   StandingStore,
+  syndicateNames,
 } from "./standing.ts";
+import { GatingQuests } from "./stats.ts";
 
 test("rankLabel", () => {
   const cases: [string, number, string][] = [
@@ -44,6 +46,8 @@ test("SyndicateInfo min/max rank", () => {
     ["Operational Supply", 0, 3],
     ["Cavia", 0, 5],
     ["The Hex", 0, 5],
+    ["Fornax Alliance", 0, 5],
+    ["Cleaving Glaive", 0, 5],
   ];
   for (const [name, wantMin, wantMaxRank] of cases) {
     const s = findSyndicate(name);
@@ -53,13 +57,25 @@ test("SyndicateInfo min/max rank", () => {
   }
 });
 
-// Guards the count the UI copy states out loud ("全18シンジケート" / "all 18
+// Guards the count the UI copy states out loud ("全20シンジケート" / "all 20
 // syndicates" in standing.html, standing.ts, manual.ts and both READMEs) —
 // adding a syndicate without updating that copy should fail here, not ship.
-test("syndicate roster: 18 entries, unique names", () => {
-  expect(ALL_SYNDICATES.length).toBe(18);
-  expect(ALL_SYNDICATES.filter((s) => s.faction === "none").length).toBe(12);
+test("syndicate roster: 20 entries, unique names", () => {
+  expect(ALL_SYNDICATES.length).toBe(20);
+  expect(ALL_SYNDICATES.filter((s) => s.faction === "none").length).toBe(14);
   expect(new Set(ALL_SYNDICATES.map((s) => s.name)).size).toBe(ALL_SYNDICATES.length);
+});
+
+test("quest-locked syndicates stay out of the name suggestions until the quest is cleared", () => {
+  const gated = ALL_SYNDICATES.filter((s) => s.gatingQuest);
+  expect(gated.map((s) => s.name)).toEqual(["Fornax Alliance", "Cleaving Glaive"]);
+  // A quest outside GatingQuests would have no default and no onboarding checkbox.
+  for (const s of gated) expect(GatingQuests as readonly string[]).toContain(s.gatingQuest!);
+
+  const before = syndicateNames({ Tau: false });
+  expect(before.length).toBe(18);
+  for (const s of gated) expect(before).not.toContain(s.name);
+  expect(syndicateNames({ Tau: true }).length).toBe(20);
 });
 
 test("all syndicates: ranks and sacrifices lengths match", () => {
